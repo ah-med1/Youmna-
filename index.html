@@ -330,12 +330,36 @@ background: var(--turquoise);
 
 .nav-arrow.right { right: 6px; }
 .nav-arrow.left { left: 6px; }
+
+/* إضافات: الورد، ديل القطة، إطار الظرف */
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.flowers { filter: saturate(1.6) brightness(1.12); transform-origin: 9.9% 69%; animation: sway 3.2s ease-in-out infinite; }
+.tail { transform-origin: 91.5% 70.2%; animation: wag 2.2s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes wag { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-10deg); } }
+.env-frame polygon { fill: none; stroke: #ffe27a; stroke-width: 5; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ffd24a); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.envelope-btn { border: 0 !important; background: transparent !important; animation: none !important; box-shadow: none !important; }
+.letter-card { container-type: inline-size; }
+.question-area { top: 29% !important; bottom: 22% !important; left: 17% !important; right: 17% !important; }
+.question-text { font-size: 4.4cqw !important; line-height: 1.8 !important; }
+.pic-btn.one { left: 21.83%; top: 14.81%; width: 14.29%; height: 9.97%; }
+.pic-view.one { aspect-ratio: 108 / 134; background: url("01_scene.jpg") 25.46% 16.45% / 700.0% auto; }
+.pic-btn.two { left: 53.44%; top: 15.77%; width: 13.36%; height: 9.82%; }
+.pic-view.two { aspect-ratio: 101 / 132; background: url("01_scene.jpg") 61.68% 17.49% / 748.5% auto; }
+.pic-btn { position: absolute; z-index: 4; padding: 0; background: transparent; border: 3px solid #ffe27a; border-radius: 4px; cursor: pointer; animation: glow 1.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 14px 4px #ffd24a; border-color: #ffe27a; } 50% { box-shadow: 0 0 2px 0 #ffd24a; border-color: rgba(255,226,122,0.25); } }
+.pic-card { position: relative; width: min(84vw, 360px, 62vh); padding-top: 52px; }
+.pic-view { width: 100%; border-radius: 8px; }
 </style>
 </head>
 <body>
 <main class="stage" id="stage">
 <div class="world">
-<img class="scene-img" src="01_scene.jpg" alt="مشهد الغرفة" />
+<img class="scene-img" src="01_scene_bg.jpg" alt="مشهد الغرفة" />
+<img class="layer flowers" src="flowers.png" alt="" />
+<img class="layer tail" src="tail.png" alt="" />
+<svg class="layer env-frame" viewBox="0 0 756 1344" preserveAspectRatio="none" aria-hidden="true"><polygon points="188,986 258,968 293,987 225,1010" /></svg>
 <div class="bulb-glow" aria-hidden="true"></div>
 
 <button class="audio-toggle" id="audioToggle" type="button">الصوت: متوقف</button>
@@ -343,6 +367,9 @@ background: var(--turquoise);
 <button class="envelope-btn" id="envelopeBtn" type="button" aria-label="فتح الجواب" title="افتح الجواب"></button>
 
 </div>
+
+<button class="pic-btn one" data-pic="one" type="button" aria-label="البرواز الأول"></button>
+<button class="pic-btn two" data-pic="two" type="button" aria-label="البرواز التاني"></button>
 
 <div class="status-toast" id="toast"></div>
 
@@ -353,34 +380,33 @@ background: var(--turquoise);
 </div>
 </main>
 
-<div class="modal" id="letterModal" role="dialog" aria-modal="true" aria-label="الجواب والأسئلة">
+<div class="modal" id="letterModal" role="dialog" aria-modal="true" aria-label="الجواب">
 <div class="letter-card">
 <img class="letter-img" src="02_letter-paper.jpg" alt="ورقة الجواب" />
 <button class="exit-btn" id="exitBtn" type="button">Exit ✕</button>
 
-<button class="nav-arrow right" id="prevBtn" type="button" aria-label="السؤال السابق">→</button>
-<button class="nav-arrow left" id="nextBtn" type="button" aria-label="السؤال التالي">←</button>
 
 <div class="question-area">
-<p class="question-text" id="questionText"></p>
-<div class="question-counter" id="questionCounter"></div>
+<p class="question-text">دي رساله لاعز واجمل بنت موجوده ف حياتي
+وال مهما حاولت اعبرلها قد ايه عن مدي حبي ليها واعجابي ب صفاتها او بطريقه تفكيرها او طريقه كلامها مش معرف
+واني هفضل اتمنالها دايما الخير والراحه
+وانها هتكون دايما ف دنيتي هدفي الاول والاخير ال بسعي ليه ولمحبته</p>
 </div>
 </div>
 </div>
 
 <!-- ضع ملف الأغنية بنفس الاسم في نفس مجلد index.html -->
-<audio id="bgAudio" src="02.Alemoony_Ainayk.mp3" loop preload="metadata"></audio>
+<div class="modal" id="picModal" role="dialog" aria-modal="true">
+<div class="pic-card"><div id="picView" class="pic-view"></div>
+<button class="exit-btn" id="picExit" type="button">Exit ✕</button></div>
+</div>
+
+<audio id="bgAudio" src="02.Alemoony_Ainayk.mp3" preload="metadata"></audio>
 
 <script>
-// أول سطر = رسالتك ليمنى، والباقي الأسئلة
-const questions = [
-"يا يمنى… (اكتب رسالتك هنا)",
-"أول سؤال: إيه أكتر لحظة فضلت معلّمة معاكي؟",
-"تاني سؤال: لو هنسافر مكان واحد دلوقتي، تختاري فين؟",
-"تالت سؤال: إيه أكتر أغنية بتحسي إنها بتوصف إحساسك؟"
- ];
+// الثانية اللي بيبدأ منها الكوبليه (مثلا 45 يعني بعد 45 ثانية)
+const SONG_START = 34;
 
-let currentIndex = 0;
 let isPlaying = false;
 
 const audio = document.getElementById("bgAudio");
@@ -391,10 +417,6 @@ const introOverlay = document.getElementById("introOverlay");
 const enterBtn = document.getElementById("enterBtn");
 const letterModal = document.getElementById("letterModal");
 const exitBtn = document.getElementById("exitBtn");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-const questionText = document.getElementById("questionText");
-const questionCounter = document.getElementById("questionCounter");
 const toast = document.getElementById("toast");
 
 function showToast(msg) {
@@ -418,6 +440,7 @@ syncAudioUI(false);
 showToast("تم إيقاف الأسطوانة");
 return;
 }
+if (audio.currentTime < SONG_START) audio.currentTime = SONG_START;
 await audio.play();
 syncAudioUI(true);
 showToast("الأسطوانة بتلف: علموني عنيكي أسافر");
@@ -425,21 +448,6 @@ showToast("الأسطوانة بتلف: علموني عنيكي أسافر");
 syncAudioUI(false);
 showToast("تأكد من وجود ملف 02.Alemoony_Ainayk.mp3 بجانب index.html");
 }
-}
-
-function renderQuestion() {
-questionText.textContent = questions[currentIndex] || "";
-questionCounter.textContent = currentIndex === 0 ? "" : `${currentIndex} / ${questions.length - 1}`;
-}
-
-function nextQuestion() {
-currentIndex = (currentIndex + 1) % questions.length;
-renderQuestion();
-}
-
-function prevQuestion() {
-currentIndex = (currentIndex - 1 + questions.length) % questions.length;
-renderQuestion();
 }
 
 enterBtn.addEventListener("click", () => {
@@ -451,8 +459,6 @@ vinylBtn.addEventListener("click", () => toggleMusic(false));
 audioToggle.addEventListener("click", () => toggleMusic(false));
 
 envelopeBtn.addEventListener("click", () => {
-currentIndex = 0;
-renderQuestion();
 letterModal.classList.add("open");
 });
 
@@ -466,13 +472,9 @@ letterModal.classList.remove("open");
 }
 });
 
-nextBtn.addEventListener("click", nextQuestion);
-prevBtn.addEventListener("click", prevQuestion);
 
 document.addEventListener("keydown", (e) => {
 if (!letterModal.classList.contains("open")) return;
-if (e.key === "ArrowLeft") nextQuestion();
-if (e.key === "ArrowRight") prevQuestion();
 if (e.key === "Escape") letterModal.classList.remove("open");
 });
 
@@ -481,13 +483,25 @@ if (!audio.dataset.retry) { audio.dataset.retry = "1"; audio.src = "02_Alemoony_
 syncAudioUI(false);
 });
 
-renderQuestion();
 
 // رسالة واضحة لو ملف ناقص
 document.querySelectorAll(".scene-img, .letter-img").forEach((img) => {
 const warn = () => alert("ملف ناقص: " + img.getAttribute("src"));
 if (img.complete && !img.naturalWidth) warn(); else img.addEventListener("error", warn);
 });
+
+// الأغنية تعيد من أول الكوبليه
+audio.addEventListener("ended", () => { audio.currentTime = SONG_START; audio.play(); });
+
+// البراويز
+const pic = document.getElementById("picModal");
+const view = document.getElementById("picView");
+document.querySelectorAll(".pic-btn").forEach((b) => b.addEventListener("click", () => {
+view.className = "pic-view " + b.dataset.pic;
+pic.classList.add("open");
+}));
+document.getElementById("picExit").addEventListener("click", () => pic.classList.remove("open"));
+pic.addEventListener("click", (e) => { if (e.target === pic) pic.classList.remove("open"); });
 </script>
 </body>
 </html>
