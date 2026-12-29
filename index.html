@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>هدية يمنى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+--terracotta: #c96f4b;
+--turquoise: #4ea8a6;
+--cream: #faf0dc;
+--ink: #3a241d;
+}
+
+* {
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+}
+
+html, body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+background: #171210;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+font-family: 'Cairo', 'Amiri', sans-serif;
+}
+
+/* حاوية المشهد بنسبة 9:16 لحماية الإحداثيات على الموبايل */
+.stage {
+position: relative;
+width: min(100vw, calc(100vh * 9 / 16));
+height: min(100vh, calc(100vw * 16 / 9));
+overflow: hidden;
+border-radius: 14px;
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+background: #231a16;
+}
+
+.world {
+position: absolute;
+inset: 0;
+animation: ambientBreath 7s ease-in-out infinite;
+}
+
+.scene-img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+
+@keyframes ambientBreath {
+0%, 100% { transform: scale(1) translateY(0); }
+50% { transform: scale(1.015) translateY(-2px); }
+}
+
+/* توهج اللمبة الصفراء والرعشة */
+.bulb-glow {
+position: absolute;
+left: 32.3%;
+top: 15%;
+width: 24%;
+height: 18%;
+border-radius: 50%;
+pointer-events: none;
+background: radial-gradient(circle, rgba(255, 224, 130, 0.55) 0%, rgba(255, 193, 72, 0.18) 48%, rgba(255, 193, 72, 0) 75%);
+mix-blend-mode: screen;
+animation: bulbFlicker 4.5s infinite;
+}
+
+@keyframes bulbFlicker {
+0%, 100% { opacity: 0.72; transform: scale(1); }
+12% { opacity: 0.45; transform: scale(0.96); }
+15% { opacity: 0.88; transform: scale(1.03); }
+48% { opacity: 0.65; transform: scale(0.99); }
+50% { opacity: 0.35; transform: scale(0.95); }
+53% { opacity: 0.85; transform: scale(1.02); }
+78% { opacity: 0.76; transform: scale(1); }
+}
+
+/* الأسطوانة التفاعلية: الضغط عليها يشغّل الأغنية ويلفها */
+.vinyl-btn {
+position: absolute;
+left: 67.4%;
+top: 32.4%;
+width: 15.4%;
+aspect-ratio: 1 / 1;
+border-radius: 50%;
+border: 2px solid rgba(250, 240, 220, 0.55);
+background: url("01_scene.jpg") 79.5% 35.6% / 652% auto;
+cursor: pointer;
+padding: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 0 0 0 rgba(250, 240, 220, 0.45);
+animation: vinylPulse 2.4s infinite;
+z-index: 4;
+}
+
+.vinyl-btn.playing {
+animation: spinVinyl 5.5s linear infinite;
+border-color: rgba(255, 224, 130, 0.85);
+box-shadow: 0 0 18px rgba(255, 206, 102, 0.45);
+}
+
+@keyframes vinylPulse {
+0% { box-shadow: 0 0 0 0 rgba(250, 240, 220, 0.45); }
+70% { box-shadow: 0 0 0 12px rgba(250, 240, 220, 0); }
+100% { box-shadow: 0 0 0 0 rgba(250, 240, 220, 0); }
+}
+
+@keyframes spinVinyl {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+
+/* الظرف على الكرسي لفتح الجواب */
+.envelope-btn {
+position: absolute;
+left: 22%;
+bottom: 24%;
+width: 24%;
+height: 9%;
+border-radius: 12px;
+border: 1.5px solid rgba(250, 240, 220, 0.55);
+background: rgba(255, 232, 179, 0.14);
+cursor: pointer;
+z-index: 4;
+animation: envPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes envPulse {
+0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 150, 0.45); }
+50% { box-shadow: 0 0 16px 4px rgba(255, 224, 150, 0.25); }
+}
+
+/* زر كتم/تشغيل الصوت في الزاوية */
+.audio-toggle {
+position: absolute;
+top: 14px;
+left: 14px;
+z-index: 6;
+background: rgba(35, 26, 22, 0.78);
+color: var(--cream);
+border: 1px solid rgba(250, 240, 220, 0.35);
+border-radius: 999px;
+padding: 7px 12px;
+font-size: 12px;
+font-family: inherit;
+cursor: pointer;
+backdrop-filter: blur(4px);
+}
+
+.status-toast {
+position: absolute;
+bottom: 14px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 6;
+background: rgba(28, 20, 16, 0.86);
+color: var(--cream);
+border: 1px solid rgba(250, 240, 220, 0.25);
+border-radius: 999px;
+padding: 6px 14px;
+font-size: 12px;
+white-space: nowrap;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.25s ease;
+}
+
+.status-toast.show {
+opacity: 1;
+}
+
+/* شاشة البداية لتجاوز حظر الصوت في الموبايل */
+.intro-overlay {
+position: absolute;
+inset: 0;
+z-index: 10;
+background: rgba(22, 16, 13, 0.65);
+backdrop-filter: blur(5px);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 14px;
+padding: 24px;
+text-align: center;
+color: var(--cream);
+}
+
+.intro-overlay.hidden {
+display: none;
+}
+
+.intro-btn {
+background: var(--terracotta);
+color: #fff;
+border: 2px solid var(--cream);
+border-radius: 999px;
+padding: 12px 28px;
+font-size: 16px;
+font-weight: 700;
+font-family: inherit;
+cursor: pointer;
+box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* مودال ورقة الجواب */
+.modal {
+position: fixed;
+inset: 0;
+z-index: 20;
+background: rgba(14, 10, 8, 0.72);
+backdrop-filter: blur(6px);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 14px;
+}
+
+.modal.open {
+display: flex;
+}
+
+.letter-card {
+position: relative;
+width: min(94vw, 440px);
+aspect-ratio: 3 / 4;
+border-radius: 12px;
+overflow: hidden;
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+animation: popIn 0.25s ease-out;
+}
+
+@keyframes popIn {
+from { opacity: 0; transform: scale(0.94); }
+to { opacity: 1; transform: scale(1); }
+}
+
+.letter-img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+
+.exit-btn {
+position: absolute;
+top: 10px;
+left: 10px;
+z-index: 5;
+background: var(--terracotta);
+color: #fff;
+border: 2px solid var(--cream);
+border-radius: 999px;
+padding: 5px 13px;
+font-size: 13px;
+font-weight: 700;
+font-family: inherit;
+cursor: pointer;
+}
+
+.question-area {
+position: absolute;
+top: 28%;
+left: 15%;
+right: 15%;
+bottom: 21%;
+display: flex;
+flex-direction: column;
+align-items: center;
+text-align: center;
+padding: 8px;
+overflow-y: auto;
+}
+
+.question-text {
+margin: auto 0 0;
+white-space: pre-line;
+font-family: 'Amiri', 'Cairo', serif;
+font-size: clamp(18px, 4.8vw, 24px);
+font-weight: 700;
+line-height: 1.75;
+color: var(--ink);
+}
+
+.question-counter {
+margin: 12px 0 auto;
+font-size: 12px;
+color: rgba(58, 36, 29, 0.72);
+}
+
+/* الأسهم التفاعلية على الجانبين */
+.nav-arrow {
+position: absolute;
+top: 50%;
+transform: translateY(-50%);
+z-index: 5;
+width: 44px;
+height: 44px;
+border-radius: 50%;
+border: 2px solid var(--ink);
+background: var(--terracotta);
+color: var(--cream);
+font-size: 22px;
+font-weight: 700;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.nav-arrow:active {
+transform: translateY(-50%) scale(0.92);
+background: var(--turquoise);
+}
+
+.nav-arrow.right { right: 6px; }
+.nav-arrow.left { left: 6px; }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+<div class="world">
+<img class="scene-img" src="01_scene.jpg" alt="مشهد الغرفة" />
+<div class="bulb-glow" aria-hidden="true"></div>
+
+<button class="audio-toggle" id="audioToggle" type="button">الصوت: متوقف</button>
+<button class="vinyl-btn" id="vinylBtn" type="button" aria-label="تشغيل أو إيقاف الأسطوانة والموسيقى" title="دوس هنا لتشغيل الأسطوانة"></button>
+<button class="envelope-btn" id="envelopeBtn" type="button" aria-label="فتح الجواب" title="افتح الجواب"></button>
+
+</div>
+
+<div class="status-toast" id="toast"></div>
+
+<div class="intro-overlay" id="introOverlay">
+<div style="font-size: 20px; font-weight: 700;">أهلاً يا يمنى</div>
+<div style="font-size: 13px; opacity: 0.9;">دوسي على الأسطوانة عشان تلف وتشغّل الأغنية، وعلى الظرف لفتح الجواب</div>
+<button class="intro-btn" id="enterBtn" type="button">اضغط للدخول</button>
+</div>
+</main>
+
+<div class="modal" id="letterModal" role="dialog" aria-modal="true" aria-label="الجواب والأسئلة">
+<div class="letter-card">
+<img class="letter-img" src="02_letter-paper.jpg" alt="ورقة الجواب" />
+<button class="exit-btn" id="exitBtn" type="button">Exit ✕</button>
+
+<button class="nav-arrow right" id="prevBtn" type="button" aria-label="السؤال السابق">→</button>
+<button class="nav-arrow left" id="nextBtn" type="button" aria-label="السؤال التالي">←</button>
+
+<div class="question-area">
+<p class="question-text" id="questionText"></p>
+<div class="question-counter" id="questionCounter"></div>
+</div>
+</div>
+</div>
+
+<!-- ضع ملف الأغنية بنفس الاسم في نفس مجلد index.html -->
+<audio id="bgAudio" src="02.Alemoony_Ainayk.mp3" loop preload="metadata"></audio>
+
+<script>
+// أول سطر = رسالتك ليمنى، والباقي الأسئلة
+const questions = [
+"يا يمنى… (اكتب رسالتك هنا)",
+"أول سؤال: إيه أكتر لحظة فضلت معلّمة معاكي؟",
+"تاني سؤال: لو هنسافر مكان واحد دلوقتي، تختاري فين؟",
+"تالت سؤال: إيه أكتر أغنية بتحسي إنها بتوصف إحساسك؟"
+ ];
+
+let currentIndex = 0;
+let isPlaying = false;
+
+const audio = document.getElementById("bgAudio");
+const vinylBtn = document.getElementById("vinylBtn");
+const audioToggle = document.getElementById("audioToggle");
+const envelopeBtn = document.getElementById("envelopeBtn");
+const introOverlay = document.getElementById("introOverlay");
+const enterBtn = document.getElementById("enterBtn");
+const letterModal = document.getElementById("letterModal");
+const exitBtn = document.getElementById("exitBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const questionText = document.getElementById("questionText");
+const questionCounter = document.getElementById("questionCounter");
+const toast = document.getElementById("toast");
+
+function showToast(msg) {
+toast.textContent = msg;
+toast.classList.add("show");
+clearTimeout(showToast._t);
+showToast._t = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function syncAudioUI(playing) {
+isPlaying = playing;
+vinylBtn.classList.toggle("playing", playing);
+audioToggle.textContent = playing ? "الصوت: شغال" : "الصوت: متوقف";
+}
+
+async function toggleMusic(forcePlay = false) {
+try {
+if (!forcePlay && isPlaying) {
+audio.pause();
+syncAudioUI(false);
+showToast("تم إيقاف الأسطوانة");
+return;
+}
+await audio.play();
+syncAudioUI(true);
+showToast("الأسطوانة بتلف: علموني عنيكي أسافر");
+} catch (err) {
+syncAudioUI(false);
+showToast("تأكد من وجود ملف 02.Alemoony_Ainayk.mp3 بجانب index.html");
+}
+}
+
+function renderQuestion() {
+questionText.textContent = questions[currentIndex] || "";
+questionCounter.textContent = currentIndex === 0 ? "" : `${currentIndex} / ${questions.length - 1}`;
+}
+
+function nextQuestion() {
+currentIndex = (currentIndex + 1) % questions.length;
+renderQuestion();
+}
+
+function prevQuestion() {
+currentIndex = (currentIndex - 1 + questions.length) % questions.length;
+renderQuestion();
+}
+
+enterBtn.addEventListener("click", () => {
+introOverlay.classList.add("hidden");
+toggleMusic(true);
+});
+
+vinylBtn.addEventListener("click", () => toggleMusic(false));
+audioToggle.addEventListener("click", () => toggleMusic(false));
+
+envelopeBtn.addEventListener("click", () => {
+currentIndex = 0;
+renderQuestion();
+letterModal.classList.add("open");
+});
+
+exitBtn.addEventListener("click", () => {
+letterModal.classList.remove("open");
+});
+
+letterModal.addEventListener("click", (e) => {
+if (e.target === letterModal) {
+letterModal.classList.remove("open");
+}
+});
+
+nextBtn.addEventListener("click", nextQuestion);
+prevBtn.addEventListener("click", prevQuestion);
+
+document.addEventListener("keydown", (e) => {
+if (!letterModal.classList.contains("open")) return;
+if (e.key === "ArrowLeft") nextQuestion();
+if (e.key === "ArrowRight") prevQuestion();
+if (e.key === "Escape") letterModal.classList.remove("open");
+});
+
+audio.addEventListener("error", () => {
+if (!audio.dataset.retry) { audio.dataset.retry = "1"; audio.src = "02_Alemoony_Ainayk.mp3"; return; }
+syncAudioUI(false);
+});
+
+renderQuestion();
+
+// رسالة واضحة لو ملف ناقص
+document.querySelectorAll(".scene-img, .letter-img").forEach((img) => {
+const warn = () => alert("ملف ناقص: " + img.getAttribute("src"));
+if (img.complete && !img.naturalWidth) warn(); else img.addEventListener("error", warn);
+});
+</script>
+</body>
+</html>
