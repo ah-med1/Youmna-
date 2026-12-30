@@ -371,19 +371,6 @@ background: var(--turquoise);
 60% { opacity: 0.2; transform: scale(0.92); }
 65% { opacity: 1; transform: scale(1.15); }
 }
-.pic-btn { border: 0; box-shadow: none; animation: none; }
-.env-frame polygon { stroke: #ffd83d; stroke-width: 3; filter: drop-shadow(0 0 5px #ffd000); animation: idle 2.6s linear infinite; }
-@keyframes idle { 0%, 100% { opacity: .9; } 20% { opacity: .5; } 24% { opacity: .95; } 60% { opacity: .65; } 63% { opacity: .4; } 68% { opacity: .9; } }
-.bulb-glow { background: radial-gradient(circle, rgba(255,232,60,.95) 0%, rgba(255,210,0,.55) 35%, rgba(255,200,0,0) 72%); }
-/* النور ماشي مع الأغنية */
-.stage.beating .env-frame polygon { animation: none; opacity: calc(.25 + .75 * var(--beat)); }
-.stage.beating .bulb-glow { animation: none; opacity: calc(.3 + .7 * var(--beat)); transform: scale(calc(.92 + .25 * var(--beat))); }
-/* كلام الجواب فوق الرسومات */
-.question-area { top: 27% !important; bottom: 29% !important; left: 19% !important; right: 19% !important; padding: 0; }
-.question-text { font-size: 3.7cqw !important; line-height: 1.7 !important; background: rgba(253,246,230,.9); border-radius: 3cqw; padding: 2cqw; }
-.pic-view.one { aspect-ratio: 108 / 136; background: url("pic1.jpg") center / cover; }
-.pic-view.two { aspect-ratio: 101 / 133; background: url("pic2.jpg") center / cover; }
-.pic-card { width: min(72vw, 300px, 52vh); }
 </style>
 </head>
 <body>
@@ -392,18 +379,17 @@ background: var(--turquoise);
 <img class="scene-img" src="01_scene_bg.jpg" alt="مشهد الغرفة" />
 <img class="layer flowers" src="flowers.png" alt="" />
 <img class="layer tail" src="tail.png" alt="" />
-<svg class="layer env-frame" viewBox="0 0 756 1344" preserveAspectRatio="none" aria-hidden="true"><polygon points="188,986 258,968 293,987 225,1010" />
-<polygon points="165,200 272,204 271,334 166,329" />
-<polygon points="404,211 504,217 502,343 405,340" /></svg>
+<svg class="layer env-frame" viewBox="0 0 756 1344" preserveAspectRatio="none" aria-hidden="true"><polygon points="188,986 258,968 293,987 225,1010" /></svg>
 <div class="bulb-glow" aria-hidden="true"></div>
 
 <button class="audio-toggle" id="audioToggle" type="button">الصوت: متوقف</button>
 <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="تشغيل أو إيقاف الأسطوانة والموسيقى" title="دوس هنا لتشغيل الأسطوانة"></button>
 <button class="envelope-btn" id="envelopeBtn" type="button" aria-label="فتح الجواب" title="افتح الجواب"></button>
 
+</div>
+
 <button class="pic-btn one" data-pic="one" type="button" aria-label="البرواز الأول"></button>
 <button class="pic-btn two" data-pic="two" type="button" aria-label="البرواز التاني"></button>
-</div>
 
 <div class="status-toast" id="toast"></div>
 
@@ -536,37 +522,6 @@ pic.classList.add("open");
 }));
 document.getElementById("picExit").addEventListener("click", () => pic.classList.remove("open"));
 pic.addEventListener("click", (e) => { if (e.target === pic) pic.classList.remove("open"); });
-
-// قياس إيقاع الأغنية وتحريك النور معاه
-const stage = document.getElementById("stage");
-let ctx, analyser, data, level = 0, peak = 60;
-function beatLoop() {
-analyser.getByteFrequencyData(data);
-let bass = 0;
-for (let i = 1; i < 12; i++) bass += data[i];
-bass /= 11;
-peak = Math.max(bass, peak * 0.995, 60);
-const target = Math.pow(bass / peak, 3);
-level = target > level ? target : level * 0.88;
-stage.classList.toggle("beating", !audio.paused);
-stage.style.setProperty("--beat", level.toFixed(3));
-requestAnimationFrame(beatLoop);
-}
-audio.addEventListener("play", () => {
-const AC = window.AudioContext || window.webkitAudioContext;
-if (!AC || !location.protocol.startsWith("http")) return;
-if (!ctx) {
-ctx = new AC();
-analyser = ctx.createAnalyser();
-analyser.fftSize = 1024;
-analyser.smoothingTimeConstant = 0.5;
-data = new Uint8Array(analyser.frequencyBinCount);
-ctx.createMediaElementSource(audio).connect(analyser);
-analyser.connect(ctx.destination);
-beatLoop();
-}
-ctx.resume();
-});
 </script>
 </body>
 </html>
